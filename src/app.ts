@@ -35,8 +35,12 @@ app.get("/todos/:id", (c) => {
 // Create a new todo
 app.post("/todos", async (c) => {
   const body = await c.req.json();
-  // NOTE: No input validation — title could be empty or missing
-  const todo = createTodo(body.title);
+
+  if (typeof body.title !== "string" || body.title.trim() === "") {
+    return c.json({ error: "Title is required and must be a non-empty string" }, 400);
+  }
+
+  const todo = createTodo(body.title.trim());
   return c.json(todo, 201);
 });
 
