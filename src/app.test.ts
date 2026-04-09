@@ -41,6 +41,41 @@ describe("Todo API", () => {
       expect(todo.id).toBeDefined();
       expect(todo.created_at).toBeDefined();
     });
+
+    it("should return 400 when title is missing", async () => {
+      const res = await request("POST", "/todos", {});
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toBeDefined();
+    });
+
+    it("should return 400 when title is empty string", async () => {
+      const res = await request("POST", "/todos", { title: "" });
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toBeDefined();
+    });
+
+    it("should return 400 when title is only whitespace", async () => {
+      const res = await request("POST", "/todos", { title: "   " });
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toBeDefined();
+    });
+
+    it("should return 400 when title is not a string", async () => {
+      const res = await request("POST", "/todos", { title: 123 });
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toBeDefined();
+    });
+
+    it("should trim whitespace from title", async () => {
+      const res = await request("POST", "/todos", { title: "  Buy milk  " });
+      expect(res.status).toBe(201);
+      const todo = await res.json();
+      expect(todo.title).toBe("Buy milk");
+    });
   });
 
   describe("GET /todos", () => {
